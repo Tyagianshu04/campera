@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campera Signup Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        #response {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔐 Campera Signup Test</h1>
+    <div class="message info">
+        <strong>Instructions:</strong> Fill out the form below to test user registration. Check browser console (F12) for detailed logs.
+    </div>
+
+    <form id="signupForm">
+        <div class="form-group">
+            <label for="role">Role:</label>
+            <select id="role" name="role" required>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required placeholder="john@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required placeholder="Min 6 characters" minlength="6">
+        </div>
+
+        <div class="form-group" id="studentFields" style="display:none;">
+            <label for="college">College:</label>
+            <input type="text" id="college" name="college" placeholder="College Name">
+            
+            <label for="branch" style="margin-top: 10px;">Branch:</label>
+            <select id="branch" name="branch">
+                <option value="">Select Branch</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+            </select>
+            
+            <label for="year" style="margin-top: 10px;">Year:</label>
+            <select id="year" name="year">
+                <option value="">Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="adminFields" style="display:none;">
+            <label for="adminCode">Admin Code:</label>
+            <input type="password" id="adminCode" name="adminCode" placeholder="CAMPERA2025">
+        </div>
+
+        <button type="submit" id="submitBtn">Create Account</button>
+    </form>
+
+    <div id="messageBox"></div>
+    <div id="response"></div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/auth/register';
+        const roleSelect = document.getElementById('role');
+        const studentFields = document.getElementById('studentFields');
+        const adminFields = document.getElementById('adminFields');
+        const form = document.getElementById('signupForm');
+        const messageBox = document.getElementById('messageBox');
+        const responseBox = document.getElementById('response');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Show/hide role-specific fields
+        roleSelect.addEventListener('change', function() {
+            const role = this.value;
+            studentFields.style.display = role === 'student' ? 'block' : 'none';
+            adminFields.style.display = role === 'admin' ? 'block' : 'none';
+        });
+
+        // Handle form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            console.log('Form submitted');
+            messageBox.innerHTML = '';
+            responseBox.textContent = 'Sending request...';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+
+            // Gather form data
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                role: document.getElementById('role').value
+            };
+
+            // Add role-specific fields
+            if (formData.role === 'student') {
+                formData.college = document.getElementById('college').value;
+                formData.branch = document.getElementById('branch').value;
+                formData.year = document.getElementById('year').value;
+            } else if (formData.role === 'admin') {
+                formData.adminCode = document.getElementById('adminCode').value;
+            }
+
+            console.log('Request data:', formData);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                responseBox.textContent = JSON.stringify(data, null, 2);
+
+                if (response.ok) {
+                    messageBox.innerHTML = `
+                        <div class="message success">
+                            <strong>✓ Success!</strong> Account created successfully!<br>
+                            User ID: ${data.user.id}<br>
+                            Email: ${data.user.email}<br>
+                            Role: ${data.user.role}
+                        </div>
+                    `;
+                    form.reset();
+                } else {
+                    messageBox.innerHTML = `
+                        <div class="message error">
+                            <strong>✗ Error!</strong> ${data.message || 'Registration failed'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Request error:', error);
+                messageBox.innerHTML = `
+                    <div class="message error">
+                        <strong>✗ Network Error!</strong> ${error.message}<br>
+                        Make sure backend server is running on port 5000.
+                    </div>
+                `;
+                responseBox.textContent = 'Error: ' + error.message;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Account';
+            }
+        });
+
+        // Test API on page load
+        window.addEventListener('load', async function() {
+            console.log('Testing API connection...');
+            try {
+                const response = await fetch('http://localhost:5000/api/colleges');
+                if (response.ok) {
+                    console.log('✓ Backend API is reachable');
+                } else {
+                    console.warn('⚠ Backend returned status:', response.status);
+                }
+            } catch (error) {
+                console.error('✗ Cannot reach backend:', error.message);
+                messageBox.innerHTML = `
+                    <div class="message error">
+                        <strong>⚠ Warning!</strong> Cannot connect to backend server.<br>
+                        Make sure the server is running on http://localhost:5000
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
